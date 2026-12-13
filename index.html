@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7ef">
+  <title>そばにいるよ | 泣き声で再生するパパ・ママの声</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">♥</span> そばにいるよ</div>
+    <span class="privacy">音声はこのブラウザに保存</span>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <h1 id="title">泣いたときに、<br>いつもの声を。</h1>
+        <p>パパやママの声を録音しておくと、<br class="wide">赤ちゃんの泣き声を検知したときに自動で再生します。</p>
+      </div>
+      <div class="art" aria-hidden="true"><i class="star one">✦</i><i class="star two">✧</i><i class="star three">✦</i><div class="moon"></div><div class="cloud"></div></div>
+    </section>
+
+    <div class="panels">
+      <section class="panel" aria-labelledby="voices-title">
+        <h2 id="voices-title">パパ・ママの声</h2>
+        <p>録音はそれぞれ最長60秒です。</p>
+        <fieldset id="voices" disabled>
+          <legend>自動で再生する声</legend>
+          <div class="voice" data-voice="papa">
+            <label class="voice-choice"><input type="radio" name="voice" value="papa" disabled><span>パパ<span class="voice-state">未録音</span></span></label>
+            <div class="voice-actions"><button type="button" data-action="record">録音</button><button type="button" data-action="play" disabled>試聴</button><button type="button" data-action="delete" class="quiet" aria-label="パパの録音を削除" disabled>削除</button></div>
+          </div>
+          <div class="voice" data-voice="mama">
+            <label class="voice-choice"><input type="radio" name="voice" value="mama" disabled><span>ママ<span class="voice-state">未録音</span></span></label>
+            <div class="voice-actions"><button type="button" data-action="record">録音</button><button type="button" data-action="play" disabled>試聴</button><button type="button" data-action="delete" class="quiet" aria-label="ママの録音を削除" disabled>削除</button></div>
+          </div>
+        </fieldset>
+        <p id="voice-message" class="message" role="status"></p>
+      </section>
+
+      <section class="panel monitor" aria-labelledby="monitor-title">
+        <h2 id="monitor-title">見守り</h2>
+        <p>画面を開いたままお使いください。</p>
+        <div class="status-box">
+          <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div><strong id="status" role="status">停止中</strong><p id="detail">パパかママの声を録音すると、見守りを開始できます。</p></div>
+        </div>
+        <button id="monitor-button" type="button" disabled>見守りを開始</button>
+        <p id="last-play" class="message" role="status"></p>
+      </section>
+    </div>
+    <footer>泣き声の判定には誤検知や見逃しがあります。赤ちゃんの様子は保護者が直接ご確認ください。</footer>
+  </main>
+</body>
+</html>
