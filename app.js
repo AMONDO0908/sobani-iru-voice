@@ -9,6 +9,7 @@ const status = document.querySelector('#status');
 const detail = document.querySelector('#detail');
 const lastPlay = document.querySelector('#last-play');
 const clips = new Map();
+const waitingForVoice = 'パパかママの声を登録すると、見守りを開始できます。';
 
 let database;
 let selected;
@@ -47,12 +48,14 @@ function render() {
     const available = clips.has(key);
     const capturing = recording?.key === key;
     const locked = voiceBusy || Boolean(recording || monitor || starting);
-    row.querySelector('input').checked = selected === key;
-    row.querySelector('input').disabled = !available || locked;
-    row.querySelector('.voice-state').textContent = capturing ? '録音中' : available ? '録音済み' : '未録音';
+    row.querySelector('[type="radio"]').checked = selected === key;
+    row.querySelector('[type="radio"]').disabled = !available || locked;
+    row.querySelector('.voice-state').textContent = capturing ? '録音中' : available ? '登録済み' : '未登録';
     const record = row.querySelector('[data-action="record"]');
     record.textContent = capturing ? '録音を停止' : available ? '録り直す' : '録音';
     record.disabled = (locked && !capturing) || (capturing && recording.recorder.state !== 'recording');
+    row.querySelector('[data-action="import"]').disabled = locked;
+    row.querySelector('[type="file"]').disabled = locked;
     const play = row.querySelector('[data-action="play"]');
     play.textContent = player?.key === key ? '停止' : '試聴';
     play.disabled = !available || locked;
@@ -126,13 +129,41 @@ async function finishRecording(session, chunks) {
   try {
     if (session.failed || !chunks.length) throw new Error('Empty or failed recording');
     const clip = new Blob(chunks, { type: session.recorder.mimeType || chunks[0].type });
-    await storedVoice(session.key, 'put', clip);
-    clips.set(session.key, clip);
-    selected ??= session.key;
-    voiceMessage.textContent = `${voiceNames[session.key]}の声を保存しました。`;
-    setMonitorStatus('停止中', '見守りを開始すると、マイクで泣き声を判定します。');
+    await saveVoice(session.key, clip);
   } catch {
     voiceMessage.textContent = '録音を保存できませんでした。もう一度お試しください。';
+  } finally {
+    voiceBusy = false;
+    render();
+  }
+}
+
+async function saveVoice(key, clip) {
+  await storedVoice(key, 'put', clip);
+  clips.set(key, clip);
+  selected ??= key;
+  voiceMessage.textContent = `${voiceNames[key]}の声を保存しました。`;
+  setMonitorStatus('停止中', '見守りを開始すると、マイクで泣き声を判定します。');
+}
+
+async function importVoice(key, file) {
+  stopPlayer();
+  voiceBusy = true;
+  voiceMessage.textContent = '音声ファイルを確認しています。';
+  render();
+  try {
+    audioContext ??= new AudioContext();
+    await audioContext.decodeAudioData(await file.arrayBuffer());
+  } catch {
+    voiceMessage.textContent = 'この音声ファイルを再生できません。MP3、WAV、M4A などの音声ファイルをお試しください。';
+    voiceBusy = false;
+    render();
+    return;
+  }
+  try {
+    await saveVoice(key, file);
+  } catch {
+    voiceMessage.textContent = '音声ファイルを保存できませんでした。端末の空き容量を確認してお試しください。';
   } finally {
     voiceBusy = false;
     render();
@@ -180,7 +211,7 @@ async function preview(key) {
     const buffer = await context.decodeAudioData(await clips.get(key).arrayBuffer());
     playBuffer(context, key, buffer);
   } catch {
-    voiceMessage.textContent = '録音を再生できませんでした。録り直してお試しください。';
+    voiceMessage.textContent = '音声を再生できませんでした。もう一度登録してお試しください。';
   } finally {
     voiceBusy = false;
     render();
@@ -188,17 +219,17 @@ async function preview(key) {
 }
 
 async function removeRecording(key) {
-  if (!window.confirm(`${voiceNames[key]}の録音を削除しますか？`)) return;
+  if (!window.confirm(`${voiceNames[key]}の音声を削除しますか？`)) return;
   stopPlayer();
   voiceBusy = true;
   render();
   try {
     await storedVoice(key, 'delete');
     clips.delete(key);
-    voiceMessage.textContent = `${voiceNames[key]}の録音を削除しました。`;
-    if (!clips.size) setMonitorStatus('停止中', 'パパかママの声を録音すると、見守りを開始できます。');
+    voiceMessage.textContent = `${voiceNames[key]}の音声を削除しました。`;
+    if (!clips.size) setMonitorStatus('停止中', waitingForVoice);
   } catch {
-    voiceMessage.textContent = '録音を削除できませんでした。もう一度お試しください。';
+    voiceMessage.textContent = '音声を削除できませんでした。もう一度お試しください。';
   } finally {
     voiceBusy = false;
     render();
@@ -260,7 +291,7 @@ async function startMonitoring() {
     input?.disconnect();
     worklet?.disconnect();
     worklet?.port.close();
-    const fallback = microphoneReady ? '録音の試聴とネット接続を確認して、もう一度お試しください。' : 'マイクや音声出力の設定を確認してください。';
+    const fallback = microphoneReady ? '音声の試聴とネット接続を確認して、もう一度お試しください。' : 'マイクや音声出力の設定を確認してください。';
     setMonitorStatus('開始できませんでした', messageFor(error, fallback));
   } finally {
     starting = false;
@@ -328,10 +359,20 @@ voices.addEventListener('click', event => {
     if (recording) stopRecording();
     else startRecording(key);
   }
+  if (button.dataset.action === 'import') button.closest('.voice').querySelector('[type="file"]').click();
   if (button.dataset.action === 'play') preview(key);
   if (button.dataset.action === 'delete') removeRecording(key);
 });
-voices.addEventListener('change', event => { selected = event.target.value; });
+voices.addEventListener('change', ({ target }) => {
+  if (target.type === 'radio') selected = target.value;
+  if (target.type === 'file') {
+    const [file] = target.files;
+    target.value = '';
+    if (file && !voiceBusy && !recording && !monitor && !starting) {
+      importVoice(target.closest('.voice').dataset.voice, file);
+    }
+  }
+});
 monitorButton.addEventListener('click', () => { if (monitor) stopMonitoring(); else startMonitoring(); });
 document.addEventListener('visibilitychange', () => {
   if (monitor && !document.hidden) {
@@ -350,6 +391,6 @@ try {
   if (clips.size) setMonitorStatus('停止中', '見守りを開始すると、マイクで泣き声を判定します。');
 } catch {
   database = undefined;
-  voiceMessage.textContent = '録音を保存できる通常のブラウザウィンドウで開いてください。';
+  voiceMessage.textContent = '音声を保存できる通常のブラウザウィンドウで開いてください。';
 }
 render();

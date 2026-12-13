@@ -17,7 +17,7 @@
     <section class="hero" aria-labelledby="title">
       <div>
         <h1 id="title">泣いたときに、<br>いつもの声を。</h1>
-        <p>パパやママの声を録音しておくと、<br class="wide">赤ちゃんの泣き声を検知したときに自動で再生します。</p>
+        <p>パパやママの声を登録しておくと、<br class="wide">赤ちゃんの泣き声を検知したときに自動で再生します。</p>
       </div>
       <div class="art" aria-hidden="true"><i class="star one">✦</i><i class="star two">✧</i><i class="star three">✦</i><div class="moon"></div><div class="cloud"></div></div>
     </section>
@@ -25,16 +25,28 @@
     <div class="panels">
       <section class="panel" aria-labelledby="voices-title">
         <h2 id="voices-title">パパ・ママの声</h2>
-        <p>録音はそれぞれ最長60秒です。</p>
+        <p>その場で録音するか、音声ファイルを読み込めます。</p>
         <fieldset id="voices" disabled>
           <legend>自動で再生する声</legend>
           <div class="voice" data-voice="papa">
             <label class="voice-choice"><input type="radio" name="voice" value="papa" disabled><span>パパ<span class="voice-state">未録音</span></span></label>
-            <div class="voice-actions"><button type="button" data-action="record">録音</button><button type="button" data-action="play" disabled>試聴</button><button type="button" data-action="delete" class="quiet" aria-label="パパの録音を削除" disabled>削除</button></div>
+            <div class="voice-actions">
+              <button type="button" data-action="record">録音</button>
+              <button type="button" data-action="import" aria-label="パパの音声ファイルを読み込む">読み込み</button>
+              <input type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.webm,.flac" hidden>
+              <button type="button" data-action="play" disabled>試聴</button>
+              <button type="button" data-action="delete" class="quiet" aria-label="パパの音声を削除" disabled>削除</button>
+            </div>
           </div>
           <div class="voice" data-voice="mama">
             <label class="voice-choice"><input type="radio" name="voice" value="mama" disabled><span>ママ<span class="voice-state">未録音</span></span></label>
-            <div class="voice-actions"><button type="button" data-action="record">録音</button><button type="button" data-action="play" disabled>試聴</button><button type="button" data-action="delete" class="quiet" aria-label="ママの録音を削除" disabled>削除</button></div>
+            <div class="voice-actions">
+              <button type="button" data-action="record">録音</button>
+              <button type="button" data-action="import" aria-label="ママの音声ファイルを読み込む">読み込み</button>
+              <input type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.webm,.flac" hidden>
+              <button type="button" data-action="play" disabled>試聴</button>
+              <button type="button" data-action="delete" class="quiet" aria-label="ママの音声を削除" disabled>削除</button>
+            </div>
           </div>
         </fieldset>
         <p id="voice-message" class="message" role="status"></p>
@@ -45,7 +57,7 @@
         <p>画面を開いたままお使いください。</p>
         <div class="status-box">
           <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-          <div><strong id="status" role="status">停止中</strong><p id="detail">パパかママの声を録音すると、見守りを開始できます。</p></div>
+          <div><strong id="status" role="status">停止中</strong><p id="detail">パパかママの声を登録すると、見守りを開始できます。</p></div>
         </div>
         <button id="monitor-button" type="button" disabled>見守りを開始</button>
         <p id="last-play" class="message" role="status"></p>

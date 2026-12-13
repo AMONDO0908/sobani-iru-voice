@@ -32,6 +32,7 @@ legend { padding: 0; color: #506358; font-size: .85rem; margin-bottom: 6px; }
 .voice { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 10px; border: 1px solid #e0e7df; border-radius: 12px; margin-top: 6px; }
 .voice:has(input:checked) { border-color: #719580; background: #f2f8f2; }
 .voice-choice, .voice-actions { display: flex; align-items: center; gap: 6px; }
+.voice-actions { flex-wrap: wrap; }
 .voice-choice { font-weight: 700; white-space: nowrap; }
 .voice-state { display: block; color: #52675a; font-size: .78rem; font-weight: 400; }
 input { accent-color: #2c5847; width: 16px; height: 16px; }
